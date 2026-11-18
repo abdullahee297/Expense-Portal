@@ -28,28 +28,38 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class PortalTokenObtainPairSerializer(
-    TokenObtainPairSerializer
-):
+
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from accounts.models import User
+
+
+class PortalTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     @classmethod
     def get_token(cls, user):
-
         token = super().get_token(user)
 
-        token['role'] = user.role
-        token['full_name'] = user.full_name
-        token['employee_id'] = user.employee_id
+        token["role"] = user.role
+        token["full_name"] = user.full_name
+        token["employee_id"] = user.employee_id
 
         return token
 
     def validate(self, attrs):
+        login_value = attrs.get("email", "").strip()
+
+        # Allow employee ID as an alternative to email.
+        if "@" not in login_value:
+            user = User.objects.filter(
+                employee_id__iexact=login_value
+            ).first()
+
+            if user:
+                attrs["email"] = user.email
 
         data = super().validate(attrs)
 
-        data['user'] = UserSerializer(
-            self.user
-        ).data
+        data["user"] = UserSerializer(self.user).data
 
         return data
 

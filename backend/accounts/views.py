@@ -78,17 +78,20 @@ class EmployeeListCreateView(generics.ListCreateAPIView):
     ]
 
     def get_queryset(self):
-
         return User.objects.filter(
             role=User.Role.EMPLOYEE
         ).order_by('full_name')
 
     def get_serializer_class(self):
 
-        if self.request.method == 'GET ':
+        if self.request.method == 'GET':
             return UserSerializer
 
+        if self.request.method == 'POST':
+            return EmployeeCreateSerializer
+
         return EmployeeUpdateSerializer
+
 
 
 # EMPLOYEE DETAILS AND UPDATE
