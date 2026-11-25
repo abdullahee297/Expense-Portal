@@ -1,8 +1,11 @@
 
 @import "tailwindcss";
 
+/* Global styles */
 :root {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -11,9 +14,77 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8fafc;
+}
+
+/* Form elements */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Shared portal styling */
+@layer components {
+  .portal-card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .portal-page-title {
+    @apply text-2xl font-bold text-slate-900 sm:text-3xl;
+  }
+
+  .portal-section-title {
+    @apply text-lg font-bold text-slate-900;
+  }
+
+  .portal-muted {
+    @apply text-sm text-slate-500;
+  }
+
+  .portal-primary-button {
+    @apply rounded-lg bg-blue-600 px-4 py-2.5
+    text-sm font-semibold text-white transition
+    hover:bg-blue-700 focus:outline-none
+    focus:ring-2 focus:ring-blue-500
+    focus:ring-offset-2;
+  }
+
+  .portal-input {
+    @apply w-full rounded-lg border border-slate-300
+    bg-white px-4 py-3 text-sm text-slate-900
+    outline-none transition placeholder:text-slate-400
+    focus:border-blue-500 focus:ring-2
+    focus:ring-blue-100;
+  }
+}
+
+/* Better mobile table experience */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Accessibility */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
 }
