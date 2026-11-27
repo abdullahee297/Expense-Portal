@@ -1,20 +1,18 @@
 
-from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator
+from django.db import models
 
 
 class Expense(models.Model):
 
     class Category(models.TextChoices):
         TRAVEL = "TRAVEL", "Travel"
-        MEALS = "MEALS", "Meals"
-        ACCOMMODATION = "ACCOMMODATION", "Accommodation"
-        FUEL = "FUEL", "Fuel"
-        OFFICE_SUPPLIES = "OFFICE_SUPPLIES", "Office Supplies"
-        UTILITIES = "UTILITIES", "Utilities"
-        COMMUNICATION = "COMMUNICATION", "Communication"
-        MAINTENANCE = "MAINTENANCE", "Maintenance"
+        MEAL = "MEAL", "Meal"
+        HOTEL = "HOTEL", "Hotel Rent"
+        DISPATCH = "DISPATCH", "Dispatch"
+        PROJECT = "PROJECT", "Project"
+        OFFICE = "OFFICE", "Office Supplies"
         OTHER = "OTHER", "Other"
 
     class Status(models.TextChoices):
@@ -29,7 +27,7 @@ class Expense(models.Model):
         related_name="expenses"
     )
 
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=255)
 
     amount = models.DecimalField(
         max_digits=12,
@@ -38,7 +36,7 @@ class Expense(models.Model):
     )
 
     category = models.CharField(
-        max_length=30,
+        max_length=20,
         choices=Category.choices
     )
 
@@ -54,13 +52,16 @@ class Expense(models.Model):
 
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="reviewed_expenses",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_expenses"
+    )
+
+    reviewed_at = models.DateTimeField(
         null=True,
         blank=True
     )
-
-    reviewed_at = models.DateTimeField(null=True, blank=True)
 
     rejection_reason = models.TextField(blank=True)
 
@@ -77,24 +78,27 @@ class Expense(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.title} - {self.employee.full_name}"
+        return f"{self.title} - PKR {self.amount}"
 
 
-class ExpenseReceipt(models.Model):
+class ExpenseAttachment(models.Model):
 
     expense = models.ForeignKey(
         Expense,
         on_delete=models.CASCADE,
-        related_name="receipts"
+        related_name="attachments"
     )
 
     file = models.FileField(
         upload_to="expense_receipts/%Y/%m/"
     )
 
-    original_name = models.CharField(max_length=255)
+    original_filename = models.CharField(
+        max_length=255,
+        blank=True
+    )
 
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Receipt for {self.expense.title}"
+        return f"Attachment for Expense #{self.expense_id}"
